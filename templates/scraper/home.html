@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Motorcycle Scraper</title>
+    <style>
+        :root {
+            --bg: #f6f4ee;
+            --panel: #fffdf8;
+            --ink: #1d231f;
+            --muted: #69736c;
+            --accent: #0d5c63;
+            --accent-strong: #084c52;
+            --line: #d8d2c5;
+            --danger: #a12f2f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background:
+                radial-gradient(circle at top left, rgba(13, 92, 99, 0.12), transparent 30%),
+                linear-gradient(180deg, #f6f4ee 0%, #ece6d8 100%);
+            color: var(--ink);
+        }
+
+        .page {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        .hero,
+        .panel {
+            background: rgba(255, 253, 248, 0.92);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 14px 40px rgba(32, 41, 36, 0.08);
+        }
+
+        .hero {
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: clamp(2rem, 4vw, 3rem);
+        }
+
+        p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) 130px 120px 120px auto;
+            gap: 12px;
+            margin-top: 22px;
+            align-items: end;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        label {
+            color: var(--muted);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            font-size: 1rem;
+            background: #fff;
+            min-height: 50px;
+        }
+
+        button,
+        .button-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover,
+        .button-link:hover {
+            background: var(--accent-strong);
+        }
+
+        .button-link.secondary {
+            background: #184e77;
+        }
+
+        .panel {
+            padding: 22px;
+            margin-top: 18px;
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(29, 35, 31, 0.46);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+        }
+
+        .loader-overlay.is-active {
+            display: flex;
+        }
+
+        .loader-card {
+            width: min(420px, 100%);
+            padding: 28px 24px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 253, 248, 0.97);
+            text-align: center;
+            box-shadow: 0 18px 45px rgba(20, 24, 22, 0.18);
+        }
+
+        .loader-card h2 {
+            margin: 14px 0 8px;
+            font-size: 1.4rem;
+        }
+
+        .loader-card p {
+            color: var(--muted);
+        }
+
+        .loader-spinner {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto;
+            border-radius: 50%;
+            border: 6px solid rgba(13, 92, 99, 0.16);
+            border-top-color: var(--accent);
+            animation: spin 0.9s linear infinite;
+        }
+
+        .loader-bar {
+            height: 10px;
+            margin-top: 18px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #e7e2d4;
+        }
+
+        .loader-bar::after {
+            content: "";
+            display: block;
+            width: 45%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #0d5c63 0%, #184e77 100%);
+            animation: sweep 1.3s ease-in-out infinite;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 22px;
+            margin-bottom: 18px;
+            color: var(--muted);
+        }
+
+        .error {
+            color: var(--danger);
+            margin-top: 16px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        th {
+            background: #f1ede3;
+        }
+
+        .sources {
+            margin-top: 18px;
+            display: grid;
+            gap: 8px;
+        }
+
+        .sources a {
+            color: var(--accent);
+            word-break: break-word;
+        }
+
+        .source-list {
+            margin-top: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .source-row {
+            display: grid;
+            grid-template-columns: 110px 90px 1fr;
+            gap: 10px;
+            align-items: start;
+            padding: 10px 0;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+        }
+
+        .source-row a {
+            color: var(--accent);
+            word-break: break-word;
+        }
+
+        @media (max-width: 720px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            .source-row {
+                grid-template-columns: 1fr;
+            }
+
+            .meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            table,
+            thead,
+            tbody,
+            tr,
+            th,
+            td {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tr {
+                border-bottom: 1px solid var(--line);
+                padding: 8px 0;
+            }
+
+            td {
+                border: none;
+                padding: 8px 0;
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes sweep {
+            0% {
+                transform: translateX(-140%);
+            }
+            100% {
+                transform: translateX(320%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loaderOverlay" class="loader-overlay" aria-hidden="true">
+        <div class="loader-card" role="status" aria-live="polite">
+            <div class="loader-spinner" aria-hidden="true"></div>
+            <h2>Scraping motorcycle data</h2>
+            <p>Please keep this tab open while the agent collects and structures the results.</p>
+            <div class="loader-bar" aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <main class="page">
+        <section class="hero">
+            <h1>Agentic Motorcycle Scraper</h1>
+            <p>Search motorcycles, run AI-powered scraping, save structured bike data, and download the results as Excel.</p>
+
+            <form method="post" id="scrapeForm">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="queryInput">Query</label>
+                    <input
+                        id="queryInput"
+                        type="text"
+                        name="query"
+                        value="{{ query }}"
+                        placeholder="Try '2026 Yamaha motorcycles'"
+                        required
+                    >
+                </div>
+                <div class="field">
+                    <label for="modeInput">Mode</label>
+                    <select id="modeInput" name="mode">
+                        <option value="focused" {% if mode == "focused" %}selected{% endif %}>Focused</option>
+                        <option value="deep" {% if mode == "deep" %}selected{% endif %}>Deep</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="yearInput">Year</label>
+                    <input
+                        id="yearInput"
+                        type="number"
+                        name="year"
+                        min="2021"
+                        max="2030"
+                        value="{{ year }}"
+                        placeholder="2026"
+                    >
+                </div>
+                <div class="field">
+                    <label for="pageLimitInput">Pages</label>
+                    <input
+                        id="pageLimitInput"
+                        type="number"
+                        name="page_limit"
+                        min="3"
+                        max="20"
+                        value="{{ page_limit }}"
+                    >
+                </div>
+                <button type="submit" id="submitButton" data-default-label="Start Scraping">Start Scraping</button>
+            </form>
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+        </section>
+
+        {% if job %}
+            <section class="panel">
+                <div class="meta">
+                    <span><strong>Query:</strong> {{ job.query }}</span>
+                    <span><strong>Mode:</strong> {{ job.get_mode_display }}</span>
+                    <span><strong>Year:</strong> {{ job.target_year|default:"-" }}</span>
+                    <span><strong>Status:</strong> {{ job.get_status_display }}</span>
+                    <span><strong>Engine:</strong> {{ job.engine_used|default:"-" }}</span>
+                    <span><strong>Confidence:</strong> {{ avg_confidence|default:"0" }}</span>
+                    <span><strong>Sources:</strong> {{ source_pages|length }}</span>
+                    <span><strong>Created:</strong> {{ job.created_at }}</span>
+                </div>
+
+                {% if job.error_message %}
+                    <p class="error">{{ job.error_message }}</p>
+                {% endif %}
+
+                {% if job.output_file %}
+                    <a class="button-link secondary" href="{% url 'scraper:download_excel' job.id %}">Download Excel</a>
+                {% endif %}
+
+                {% if records %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Brand</th>
+                                <th>Year</th>
+                                <th>Model</th>
+                                <th>Engine</th>
+                                <th>MSRP</th>
+                                <th>Confidence</th>
+                                <th>Sources</th>
+                                <th>Source</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                                <tr>
+                                    <td>{{ record.brand|default:"-" }}</td>
+                                    <td>{{ record.data.year|default:"-" }}</td>
+                                    <td>{{ record.model|default:"-" }}</td>
+                                    <td>{{ record.engine|default:"-" }}</td>
+                                    <td>{{ record.price|default:"-" }}</td>
+                                    <td>{{ record.confidence_score|floatformat:2 }}</td>
+                                    <td>{{ record.source_count }}</td>
+                                    <td>
+                                        {% if record.source %}
+                                            <a href="{{ record.source }}" target="_blank" rel="noopener noreferrer">{{ record.source }}</a>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="margin-top: 18px;">No bike records have been saved for this job yet.</p>
+                {% endif %}
+
+                {% if job.reference_urls %}
+                    <div class="sources">
+                        {% for source in job.reference_urls %}
+                            <a href="{{ source }}" target="_blank" rel="noopener noreferrer">{{ source }}</a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if source_pages %}
+                    <div class="source-list">
+                        {% for page in source_pages %}
+                            <div class="source-row">
+                                <span>{{ page.get_status_display }}</span>
+                                <span>{{ page.fetch_engine|default:"-" }}</span>
+                                <a href="{{ page.url }}" target="_blank" rel="noopener noreferrer">{{ page.url }}</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+        (function () {
+            const form = document.getElementById("scrapeForm");
+            const loaderOverlay = document.getElementById("loaderOverlay");
+            const submitButton = document.getElementById("submitButton");
+            const queryInput = document.getElementById("queryInput");
+
+            if (!form || !loaderOverlay || !submitButton || !queryInput) {
+                return;
+            }
+
+            form.addEventListener("submit", function () {
+                if (!queryInput.value.trim()) {
+                    return;
+                }
+
+                loaderOverlay.classList.add("is-active");
+                loaderOverlay.setAttribute("aria-hidden", "false");
+                submitButton.disabled = true;
+                submitButton.textContent = "Scraping...";
+            });
+
+            window.addEventListener("pageshow", function () {
+                loaderOverlay.classList.remove("is-active");
+                loaderOverlay.setAttribute("aria-hidden", "true");
+                submitButton.disabled = false;
+                submitButton.textContent = submitButton.dataset.defaultLabel || "Start Scraping";
+            });
+        }());
+    </script>
+</body>
+</html>

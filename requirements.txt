@@ -1,0 +1,10 @@
+Django>=5.2,<6.0
+scrapegraph-py>=2.1.0
+beautifulsoup4
+requests
+pandas
+openpyxl
+python-dotenv
+groq
+pydantic
+
